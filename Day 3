@@ -1,0 +1,39 @@
+# This code is part of the Advent of Code 2025 challenge.
+# Day 3: Lobby
+
+# ///////// CLEANING PUZZLE INPUT /////////
+with open("d3_input.txt") as raw_input:
+    raw_bank_list = raw_input.readlines()
+strip_bank_list = [i.strip("\n") for i in raw_bank_list]
+clean_bank_list = [[int(a) for a in i] for i in strip_bank_list]
+
+# ////////////////// PART 1 //////////////////
+def bank_to_volt(bank):
+    first_volt = max(bank[:-1])
+    second_volt = max(bank[bank.index(first_volt)+1:])
+    return int(str(first_volt)+str(second_volt))
+
+sum_volt = 0
+for bank in clean_bank_list:
+    volt = bank_to_volt(bank)
+    sum_volt += volt
+print("PART 1 /// Sum Voltage: " + str(sum_volt))
+
+# ////////////////// PART 2 //////////////////
+def bank_to_volt_2(bank, battery_num):
+    volt = ""
+    dummy_bank = list(bank)
+    for i in range(battery_num):
+        if i == battery_num - 1:
+            i_volt = max(dummy_bank)
+            volt += str(i_volt)
+            return int(volt)
+        i_volt = max(dummy_bank[:(-battery_num + (i+1))])
+        volt += str(i_volt)
+        dummy_bank = dummy_bank[dummy_bank.index(i_volt)+1:]
+
+sum_volt = 0
+for bank in clean_bank_list:
+    volt = bank_to_volt_2(bank, 12)
+    sum_volt += volt
+print("PART 2 /// Sum Voltage: " + str(sum_volt))

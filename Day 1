@@ -1,0 +1,54 @@
+# This code is part of the Advent of Code 2025 challenge.
+# Day 1: Secret Entrance
+
+# ///////// CLEANING PUZZLE INPUT /////////
+with open("d1_input.txt") as raw_input:
+    raw_code_list = raw_input.readlines()
+
+# clean_code_list = [["R", 12], ["L", 50], ...]
+strip_code_list = [i.strip("\n") for i in raw_code_list]
+clean_code_list = [[i[0], int(i[1:])] for i in strip_code_list]
+
+# ////////////////// PART 1 //////////////////
+
+# Function takes a start position and a mapping (i.e. right 50 or left 12) and returns the end position after the mapping
+def code_follower(start_pos, code):
+    if code[0] == "R":
+        new_pos = (start_pos + code[1]) % 100
+    else:
+        new_pos = (start_pos - code[1]) % 100
+    return new_pos
+
+# Loop performs all mappings from the code list from the starting position
+# Loop also counts how many times position returns to 0 during all the mappings
+current_pos = 50
+zero_counter = 0
+for code in clean_code_list:
+    current_pos = code_follower(current_pos, code)
+    if current_pos == 0:
+        zero_counter += 1
+print("PART 1 /// Password: " + str(zero_counter))
+
+# ////////////////// PART 2 //////////////////
+
+# Function takes a start position and a mapping (i.e. right 50 or left 12) and returns the end position after the mapping
+# Function also now records how many times the position passes the 0 index for a given mapping
+def code_follower_2(start_pos, code):
+    if code[0] == "R":
+        new_pos = (start_pos + code[1]) % 100
+        pass_zero_count = int(code[1]/100) + int((start_pos + (code[1]%100))/100)
+    elif code[0] == "L":
+        new_pos = (start_pos - code[1]) % 100
+        pass_zero_count = int(code[1]/100)
+        if ((start_pos - (code[1]%100)) <= 0) and (start_pos != 0):
+            pass_zero_count += 1
+    return new_pos, pass_zero_count
+
+# Loop performs all mappings from the code list from the starting position
+# Loop also sums all the zero passes from all the mappings
+current_pos = 50
+zero_counter = 0
+for code in clean_code_list:
+    [current_pos, zero_count] = code_follower_2(current_pos, code)
+    zero_counter += zero_count
+print("PART 2 /// Password: " + str(zero_counter))

@@ -1,0 +1,57 @@
+# This code is part of the Advent of Code 2025 challenge.
+# Day 1: Secret Entrance
+
+# ///////// CLEANING PUZZLE INPUT /////////
+with open("d4_input.txt") as raw_input:
+    raw_map = raw_input.readlines()
+strip_map = [i.strip("\n") for i in raw_map]
+strip_map.insert(0, "0"*len(strip_map[0]))
+strip_map.append("0"*len(strip_map[0]))
+border_map = ["0"+i+"0" for i in strip_map]
+
+# //////////////// PART 1 ////////////////
+reachable = 0
+row_idx = 1
+for line in border_map[1:-1]:
+    col_idx = 1
+    for val in line[1:-1]:
+        if val == "@":
+            perim_str = border_map[row_idx-1][col_idx-1:col_idx+2] + border_map[row_idx][col_idx-1] + border_map[row_idx][col_idx+1] + border_map[row_idx+1][col_idx-1:col_idx+2]
+            if perim_str.count("@") < 4:
+                reachable += 1
+        col_idx += 1
+    row_idx += 1
+print("PART 1 /// No. Reachable Rolls: " + str(reachable))
+
+# //////////////// PART 2 ////////////////
+
+def replace(map, position):
+    org_str = map[position[0]]
+    new_str = org_str[:position[1]] + "." + org_str[position[1]+1:]
+    new_map = map[:position[0]]
+    new_map.append(new_str)
+    new_map += map[position[0]+1:]
+    return new_map
+
+border_map_copy = list(border_map)
+new_border_map = list(border_map)
+total_reachable = 0
+new_additions = "placeholder"
+while new_additions != 0:
+    new_additions = 0
+
+    row_idx = 1
+    for line in border_map_copy[1:-1]:
+        col_idx = 1
+        for val in line[1:-1]:
+            if val == "@":
+                perim_str = border_map_copy[row_idx-1][col_idx-1:col_idx+2] + border_map_copy[row_idx][col_idx-1] + border_map_copy[row_idx][col_idx+1] + border_map_copy[row_idx+1][col_idx-1:col_idx+2]
+                if perim_str.count("@") < 4:
+                    new_additions += 1
+                    new_border_map = replace(new_border_map, [row_idx, col_idx])
+            col_idx += 1
+        row_idx += 1
+    
+    border_map_copy = new_border_map
+    total_reachable += new_additions
+print("PART 2 /// No. Reachable Rolls: " + str(total_reachable))

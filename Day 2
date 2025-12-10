@@ -1,0 +1,56 @@
+# This code is part of the Advent of Code 2025 challenge.
+# Day 2: Gift Shop
+
+# This program uses the "sympy" library
+from sympy import divisors
+
+# ///////// CLEANING PUZZLE INPUT /////////
+with open("d2_input.txt") as raw_input:
+    raw_ranges = raw_input.readlines()
+split_ranges = raw_ranges[0].split(",")
+cleaned_ranges = [i.split("-") for i in split_ranges]
+
+# ////////////////// PART 1 //////////////////
+# Function takes a range list input and outputs all codes with a repeated number
+def code_finder(range_list):
+    code_list = []
+    for i in range(int(range_list[0]), int(range_list[1]) + 1):
+        split_list = [str(i)[ :int((len(str(i)))/2)], str(i)[int((len(str(i)))/2): ]]
+        if split_list[0] == split_list[1]:
+            code_list.append(i)
+    return code_list
+
+# Applies function to all ranges in cleaned_ranges and adds incorrect codes to all_codes_list
+all_codes_list = []
+for ranges in cleaned_ranges:
+    curr_list = code_finder(ranges)
+    all_codes_list += curr_list
+print("PART 1 /// Sum of Incorrect Codes: " + str(sum(all_codes_list)))
+
+# ////////////////// PART 2 //////////////////
+# Function takes a range list input and outputs all codes with a repeated number
+def code_finder_2(range_list):
+    def chunks(string, sub_group_size):
+        return [string[i:i+sub_group_size] for i in range(0, len(string), sub_group_size)]
+    
+    code_list = []
+    for i in range(int(range_list[0]), int(range_list[1]) + 1):
+        pot_group_lens = divisors(len(str(i)))[:-1]
+
+        for group_size in pot_group_lens:
+            test_list = chunks(str(i), group_size)
+            print(test_list)
+            if test_list.count(test_list[0]) == len(test_list):
+                code_list.append(i)
+                break
+
+    return code_list
+
+# Applies function to all ranges in cleaned_ranges and adds incorrect codes to all_codes_list
+all_codes_list = []
+for ranges in cleaned_ranges:
+    curr_list = code_finder_2(ranges)
+    all_codes_list += curr_list
+print("PART 2 /// Sum of Incorrect Codes: " + str(sum(all_codes_list)))
+
+

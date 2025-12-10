@@ -1,0 +1,111 @@
+# This code is part of the Advent of Code 2025 challenge.
+# Day 5: Cafeteria 
+
+# ///////// CLEANING PUZZLE INPUT /////////
+with open("d5_input.txt") as raw_input:
+    raw_lists = raw_input.readlines()
+strip_lists = [i.strip("\n") for i in raw_lists]
+[raw_fresh_ranges, raw_produce_list] = [strip_lists[:strip_lists.index("")], strip_lists[strip_lists.index("")+1:]]
+clean_fresh_str_ranges = [i.split("-") for i in raw_fresh_ranges]
+clean_fresh_ranges = [[int(i[0]), int(i[1])] for i in clean_fresh_str_ranges]
+clean_produce_list = [int(i) for i in raw_produce_list]
+
+#TEST
+#clean_fresh_ranges = [[1,9], [7,9], [10,12], [15,19], [11,17], [0,20]]
+
+
+# ////////////////// PART 1 //////////////////
+
+def check_if_fresh(fresh_ranges, produce_code):
+    for fresh_range in fresh_ranges:
+        if produce_code >= int(fresh_range[0]) and produce_code <= int(fresh_range[1]):
+            return True
+    return False
+
+fresh_count = 0
+for produce in clean_produce_list:
+    if check_if_fresh(clean_fresh_ranges, produce) is True:
+        fresh_count += 1
+print("PART 1 /// No. Fresh Produce: " + str(fresh_count))
+
+# ////////////////// PART 2 //////////////////
+
+def overlaps(test_range, t_ranges):
+    for t_range in t_ranges:
+        if (test_range[0] >= t_range[0] and test_range[0] <= t_range[1]) or (test_range[1] >= t_range[0] and test_range[1] <= t_range[1]):
+            return True
+        elif (t_range[0] >= test_range[0] and t_range[0] <= test_range[1]) or (t_range[1] >= test_range[0] and t_range[1] <= test_range[1]):
+            return True
+    return False
+
+def insert_overlap_ranges(overlapping_range, no_overlap_list):
+
+    def overlaps(test_range, t_ranges):
+        overlap_dict = {"Tested bound is inside~":[],
+                        "One end of tested bound overlaps with~":[],
+                        "Tested bounds encase~":[]}
+        for t_range in t_ranges:
+            # The tested bounds are both INSIDE another range in the non overlapping list
+            if (test_range[0] >= t_range[0] and test_range[0] <= t_range[1]) and (test_range[1] >= t_range[0] and test_range[1] <= t_range[1]):
+                overlap_dict["Tested bound is inside~"].append(t_range)
+            # The tested bound has one bound within a non-overlapping range while the other end is not within that same range
+            elif (test_range[0] >= t_range[0] and test_range[0] <= t_range[1]) != (test_range[1] >= t_range[0] and test_range[1] <= t_range[1]):
+                if (test_range[0] >= t_range[0] and test_range[0] <= t_range[1]) is True:
+                    overlap_dict["One end of tested bound overlaps with~"].append(t_range + ["Low end"])
+                else:
+                    overlap_dict["One end of tested bound overlaps with~"].append(t_range + ["High end"])
+            # The non_overlap range lies entirely within the tested range
+            elif (t_range[0] >= test_range[0] and t_range[0] <= test_range[1]) and (t_range[1] >= test_range[0] and t_range[1] <= test_range[1]):
+                overlap_dict["Tested bounds encase~"].append(t_range)
+        return overlap_dict
+    
+    overlap_dict = overlaps(overlapping_range, no_overlap_list)
+    processed_test_range = overlapping_range
+    # If the tested bound is INSIDE any ranges, we don't need to worry about those
+    if overlap_dict["Tested bound is inside~"] != []:
+        return no_overlap_list
+    # If there are any values in the "ends" list, deal with those first by clipping those overlapping ends off
+    if overlap_dict["One end of tested bound overlaps with~"] != []:
+        for end in overlap_dict["One end of tested bound overlaps with~"]:
+            if end[2] == "Low end":
+                processed_test_range = [end[1]+1, processed_test_range[1]]
+            elif end[2] == "High end":
+                processed_test_range = [processed_test_range[0], end[0]-1]
+    # Now record all now covered gaps in the non-overlapping ranges and add them to a new non-overlapping ranges list
+    within_list = overlap_dict["Tested bounds encase~"]
+    within_list.sort()
+    new_ranges = []
+    for within in within_list:
+        if processed_test_range[0] != within[0]:
+            new_ranges.append([processed_test_range[0], within[0]-1])
+        processed_test_range = [within[1]+1, processed_test_range[1]]
+    if processed_test_range[0] <= processed_test_range[1]:
+        new_ranges.append([processed_test_range[0], processed_test_range[1]])
+
+    new_no_overlapping_list = no_overlap_list + new_ranges
+    new_no_overlapping_list.sort()
+
+    return new_no_overlapping_list
+
+# At first, it contains all the ranges that do not overlap
+no_overlap_list = []
+overlapping_ranges = []
+for cur_range in clean_fresh_ranges:
+    if overlaps(cur_range, no_overlap_list) is False:
+        no_overlap_list.append(cur_range)
+    else:
+        overlapping_ranges.append(cur_range)
+
+for overlap in overlapping_ranges:
+    no_overlap_list = insert_overlap_ranges(overlap, no_overlap_list)
+
+ID_counter = 0
+for ID_range in no_overlap_list:
+    ID_count = ID_range[1] - ID_range[0] + 1
+    ID_counter += ID_count
+print("PART 2 /// No. Fresh Produce IDs: " + str(ID_counter))
+
+
+
+
+
